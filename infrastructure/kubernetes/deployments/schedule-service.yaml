@@ -1,0 +1,76 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: schedule-service
+  namespace: transitnexus
+  labels:
+    app: schedule-service
+    app.kubernetes.io/part-of: transitnexus
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: schedule-service
+  template:
+    metadata:
+      labels:
+        app: schedule-service
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "5004"
+    spec:
+      serviceAccountName: transitnexus-app-sa
+      securityContext:
+        fsGroup: 999
+      containers:
+        - name: schedule-service
+          image: transitnexus-schedule-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5004
+              name: http
+          env:
+            - name: PORT
+              value: "5004"
+            - name: DB_PATH
+              value: "/data/schedule.db"
+          envFrom:
+            - configMapRef:
+                name: transitnexus-config
+            - secretRef:
+                name: transitnexus-secrets
+                optional: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5004
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 5004
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+          volumeMounts:
+            - name: sqlite-data
+              mountPath: /data
+      volumes:
+        - name: sqlite-data
+          persistentVolumeClaim:
+            claimName: schedule-sqlite-pvc

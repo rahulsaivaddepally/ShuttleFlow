@@ -1,0 +1,76 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-ai-service
+  namespace: transitnexus
+  labels:
+    app: analytics-ai-service
+    app.kubernetes.io/part-of: transitnexus
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: analytics-ai-service
+  template:
+    metadata:
+      labels:
+        app: analytics-ai-service
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "5008"
+    spec:
+      serviceAccountName: transitnexus-app-sa
+      securityContext:
+        fsGroup: 999
+      containers:
+        - name: analytics-ai-service
+          image: transitnexus-analytics-ai-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5008
+              name: http
+          env:
+            - name: PORT
+              value: "5008"
+            - name: DB_PATH
+              value: "/data/analytics.db"
+          envFrom:
+            - configMapRef:
+                name: transitnexus-config
+            - secretRef:
+                name: transitnexus-secrets
+                optional: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5008
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 5008
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+          volumeMounts:
+            - name: sqlite-data
+              mountPath: /data
+      volumes:
+        - name: sqlite-data
+          persistentVolumeClaim:
+            claimName: analytics-sqlite-pvc

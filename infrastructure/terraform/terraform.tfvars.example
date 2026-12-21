@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars and adjust non-secret environment parameters.
+# NEVER put AWS access keys or secrets in this file.
+
+project_name        = "transitnexus"
+environment         = "dev"
+aws_region          = "us-east-1"
+vpc_cidr            = "10.20.0.0/16"
+availability_zones  = ["us-east-1a", "us-east-1b"]
+kubernetes_version  = "1.30"
+node_instance_types = ["t3.medium"]
+node_desired_size   = 2
+node_min_size       = 1
+node_max_size       = 4

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TransitNexus - Transport Admin Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">TN</span>
+      <div>
+        TransitNexus
+        <span class="brand-sub">Transport Operations &amp; Fleet Administration</span>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <!-- NAV_LINKS -->
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Transport Admin Control Panel</h1>
+        <p class="muted">Signed in as <!-- USER_NAME --> (<!-- USER_ROLE -->) &bull; Manage fleet, routes, schedules, dispatch, and reports.</p>
+      </div>
+      <div class="pill-list">
+        <a class="btn btn-secondary btn-small" href="#fleet">Fleet</a>
+        <a class="btn btn-secondary btn-small" href="#routes">Routes</a>
+        <a class="btn btn-secondary btn-small" href="#schedules">Schedules</a>
+        <a class="btn btn-secondary btn-small" href="#dispatch">Dispatch</a>
+        <a class="btn btn-secondary btn-small" href="#reports">Reports</a>
+      </div>
+    </div>
+
+    <!-- FLASH_MESSAGE -->
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Buses</div>
+        <div class="stat-value"><!-- STAT_BUSES --></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Drivers</div>
+        <div class="stat-value"><!-- STAT_DRIVERS --></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Routes</div>
+        <div class="stat-value"><!-- STAT_ROUTES --></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Scheduled Trips</div>
+        <div class="stat-value"><!-- STAT_TRIPS --></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Delay Rate</div>
+        <div class="stat-value"><!-- STAT_DELAY_RATE --></div>
+      </div>
+    </section>
+
+    <section id="fleet" class="grid-2 section-anchor">
+      <div class="card">
+        <h2>Add Bus</h2>
+        <form method="post" action="/admin/add-bus" class="form-grid">
+          <div class="form-row">
+            <div>
+              <label for="bus_number">Bus Number</label>
+              <input id="bus_number" name="bus_number" placeholder="TN-BUS-105" required>
+            </div>
+            <div>
+              <label for="bus_model">Model</label>
+              <input id="bus_model" name="model" placeholder="Volvo 8900" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="bus_capacity">Capacity</label>
+              <input id="bus_capacity" name="capacity" type="number" min="5" value="40" required>
+            </div>
+            <div>
+              <label for="bus_status">Status</label>
+              <select id="bus_status" name="status">
+                <option value="available">Available</option>
+                <option value="maintenance">Maintenance</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn" type="submit">Add Bus</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Add Driver</h2>
+        <form method="post" action="/admin/add-driver" class="form-grid">
+          <div class="form-row">
+            <div>
+              <label for="driver_name">Full Name</label>
+              <input id="driver_name" name="full_name" placeholder="Alex Rivera" required>
+            </div>
+            <div>
+              <label for="license_number">License Number</label>
+              <input id="license_number" name="license_number" placeholder="DL-2026-9901" required>
+            </div>
+          </div>
+          <div>
+            <label for="driver_phone">Phone</label>
+            <input id="driver_phone" name="phone" placeholder="+1-555-0199" required>
+          </div>
+          <button class="btn" type="submit">Add Driver</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="routes" class="grid-2 section-anchor">
+      <div class="card">
+        <h2>Create Route</h2>
+        <form method="post" action="/admin/add-route" class="form-grid">
+          <div class="form-row">
+            <div>
+              <label for="route_code">Route Code</label>
+              <input id="route_code" name="route_code" placeholder="R-105" required>
+            </div>
+            <div>
+              <label for="route_name">Route Name</label>
+              <input id="route_name" name="name" placeholder="Campus Express" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="r_origin">Origin</label>
+              <input id="r_origin" name="origin" placeholder="Main Campus" required>
+            </div>
+            <div>
+              <label for="r_dest">Destination</label>
+              <input id="r_dest" name="destination" placeholder="Tech Park" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="distance_km">Distance (km)</label>
+              <input id="distance_km" name="distance_km" type="number" step="0.1" value="12.5" required>
+            </div>
+            <div>
+              <label for="duration_min">Duration (min)</label>
+              <input id="duration_min" name="estimated_duration_min" type="number" value="30" required>
+            </div>
+          </div>
+          <button class="btn" type="submit">Create Route</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Add Stop to Route</h2>
+        <form method="post" action="/admin/add-stop" class="form-grid">
+          <div class="form-row">
+            <div>
+              <label for="stop_route_id">Route ID</label>
+              <input id="stop_route_id" name="route_id" type="number" min="1" required>
+            </div>
+            <div>
+              <label for="stop_sequence">Sequence</label>
+              <input id="stop_sequence" name="stop_sequence" type="number" min="1" value="1" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="stop_name">Stop Name</label>
+              <input id="stop_name" name="stop_name" placeholder="Library Square" required>
+            </div>
+            <div>
+              <label for="stop_type">Stop Type</label>
+              <select id="stop_type" name="stop_type">
+                <option value="both">Pickup &amp; Drop-off</option>
+                <option value="pickup">Pickup</option>
+                <option value="dropoff">Drop-off</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn" type="submit">Add Stop</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="schedules" class="grid-2 section-anchor">
+      <div class="card">
+        <h2>Create Schedule</h2>
+        <form method="post" action="/admin/add-schedule" class="form-grid">
+          <div class="form-row">
+            <div>
+              <label for="sched_route_id">Route ID</label>
+              <input id="sched_route_id" name="route_id" type="number" min="1" required>
+            </div>
+            <div>
+              <label for="schedule_name">Schedule Name</label>
+              <input id="schedule_name" name="schedule_name" placeholder="Morning 15-min Loop" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="start_time">Start Time</label>
+              <input id="start_time" name="start_time" type="time" value="07:00" required>
+            </div>
+            <div>
+              <label for="end_time">End Time</label>
+              <input id="end_time" name="end_time" type="time" value="10:00" required>
+            </div>
+            <div>
+              <label for="frequency_minutes">Frequency (min)</label>
+              <select id="frequency_minutes" name="frequency_minutes">
+                <option value="15">15 Minutes</option>
+                <option value="30">30 Minutes</option>
+                <option value="60">60 Minutes</option>
+                <option value="0">Custom</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn" type="submit">Create Schedule</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Create Trip</h2>
+        <form method="post" action="/admin/add-trip" class="form-grid">
+          <div class="form-row">
+            <div>
+              <label for="trip_route_id">Route ID</label>
+              <input id="trip_route_id" name="route_id" type="number" min="1" required>
+            </div>
+            <div>
+              <label for="trip_sched_id">Schedule ID</label>
+              <input id="trip_sched_id" name="schedule_id" type="number" min="1" value="1">
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="service_date">Service Date</label>
+              <input id="service_date" name="service_date" type="date" required>
+            </div>
+            <div>
+              <label for="departure_time">Departure</label>
+              <input id="departure_time" name="departure_time" type="time" value="08:00" required>
+            </div>
+            <div>
+              <label for="arrival_time">Arrival</label>
+              <input id="arrival_time" name="arrival_time" type="time" value="08:30" required>
+            </div>
+          </div>
+          <button class="btn" type="submit">Create Trip</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="dispatch" class="grid-2 section-anchor">
+      <div class="card">
+        <h2>Assign Bus &amp; Driver / Replace Bus</h2>
+        <form method="post" action="/admin/assign-trip" class="form-grid">
+          <div class="form-row">
+            <div>
+              <label for="assign_trip_id">Trip ID</label>
+              <input id="assign_trip_id" name="trip_id" type="number" min="1" required>
+            </div>
+            <div>
+              <label for="assign_bus_id">Bus ID</label>
+              <input id="assign_bus_id" name="bus_id" type="number" min="1" required>
+            </div>
+            <div>
+              <label for="assign_driver_id">Driver ID</label>
+              <input id="assign_driver_id" name="driver_id" type="number" min="1" required>
+            </div>
+          </div>
+          <button class="btn" type="submit">Assign Bus &amp; Driver</button>
+        </form>
+
+        <hr style="border-color:var(--border);margin:1rem 0;">
+
+        <form method="post" action="/admin/replace-bus" class="form-grid">
+          <div class="form-row">
+            <div>
+              <label for="rep_trip_id">Trip ID</label>
+              <input id="rep_trip_id" name="trip_id" type="number" min="1" required>
+            </div>
+            <div>
+              <label for="rep_bus_id">New Bus ID</label>
+              <input id="rep_bus_id" name="new_bus_id" type="number" min="1" required>
+            </div>
+          </div>
+          <div>
+            <label for="rep_reason">Replacement Reason</label>
+            <input id="rep_reason" name="reason" placeholder="Mechanical issue on original bus" required>
+          </div>
+          <button class="btn btn-warning" type="submit">Replace Bus &amp; Notify</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Cancel or Reschedule Trip</h2>
+        <form method="post" action="/admin/cancel-trip" class="form-grid">
+          <div class="form-row">
+            <div>
+              <label for="cancel_trip_id">Trip ID</label>
+              <input id="cancel_trip_id" name="trip_id" type="number" min="1" required>
+            </div>
+            <div>
+              <label for="cancel_reason">Reason</label>
+              <input id="cancel_reason" name="reason" placeholder="Severe weather / Maintenance" required>
+            </div>
+          </div>
+          <button class="btn btn-danger" type="submit">Cancel Trip &amp; Notify</button>
+        </form>
+
+        <hr style="border-color:var(--border);margin:1rem 0;">
+
+        <form method="post" action="/admin/reschedule-trip" class="form-grid">
+          <div class="form-row">
+            <div>
+              <label for="res_trip_id">Trip ID</label>
+              <input id="res_trip_id" name="trip_id" type="number" min="1" required>
+            </div>
+            <div>
+              <label for="new_dep">New Departure</label>
+              <input id="new_dep" name="new_departure_time" type="time" required>
+            </div>
+            <div>
+              <label for="new_arr">New Arrival</label>
+              <input id="new_arr" name="new_arrival_time" type="time" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="delay_min">Delay (min)</label>
+              <input id="delay_min" name="delay_minutes" type="number" min="0" value="15" required>
+            </div>
+            <div>
+              <label for="res_reason">Reason</label>
+              <input id="res_reason" name="reason" placeholder="Road congestion" required>
+            </div>
+          </div>
+          <button class="btn btn-secondary" type="submit">Reschedule Trip &amp; Notify</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <h2>Fleet Inventory (Buses &amp; Drivers)</h2>
+        <!-- FLEET_TABLES -->
+      </div>
+
+      <div class="card">
+        <h2>Routes &amp; Trips</h2>
+        <!-- ROUTES_AND_TRIPS_TABLES -->
+      </div>
+
+      <div id="reports" class="card section-anchor">
+        <h2>Analytics Reports &amp; Operational Recommendations</h2>
+        <!-- REPORTS_HTML -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    TransitNexus &bull; Operations &amp; Dispatch Console &bull; Pure HTML5 &amp; CSS3
+  </footer>
+</body>
+</html>

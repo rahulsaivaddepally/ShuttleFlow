@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TransitNexus - Sign In</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">TN</span>
+      <div>
+        TransitNexus
+        <span class="brand-sub">Intelligent Institutional Transportation Management</span>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <a href="/login" class="active">Sign In</a>
+      <a href="/journey-search">Journey Search</a>
+    </nav>
+  </header>
+
+  <main class="auth-wrapper">
+    <section class="hero-panel">
+      <h1>Institutional Transit, Engineered for Cloud &amp; DevOps</h1>
+      <p>
+        A lightweight microservices platform for companies, colleges, universities, and schools.
+        Browse scheduled routes, compare buses, inspect direct and connecting journeys, and manage
+        dispatch operations without unnecessary complexity.
+      </p>
+      <ul class="feature-list">
+        <li>8 independent Python Flask + SQLite microservices communicating over REST APIs</li>
+        <li>Pure HTML5 &amp; CSS3 dashboards (zero JavaScript, zero template engines)</li>
+        <li>Docker, Kubernetes, Terraform, AWS ECR/EKS, Jenkins, SonarQube, Trivy</li>
+        <li>Prometheus metrics, Grafana dashboards, and centralized Loki logging</li>
+      </ul>
+      <div class="note-box">
+        Educational portfolio deployment: powered by Flask's built-in development server and
+        per-service SQLite databases (1 replica per service). Not intended for public internet production traffic.
+      </div>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <h2>Sign In</h2>
+        <!-- FLASH_MESSAGE -->
+        <form class="form-grid" method="post" action="/login">
+          <div>
+            <label for="login-email">Email</label>
+            <input id="login-email" name="email" type="email" placeholder="admin@transitnexus.edu" required>
+          </div>
+          <div>
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" placeholder="Enter password" required>
+          </div>
+          <button class="btn" type="submit">Sign In to Dashboard</button>
+        </form>
+        <p class="muted" style="margin-top:0.85rem;">
+          Seeded accounts: <code>sysadmin@transitnexus.edu</code> / <code>Admin@123</code>,
+          <code>transport@transitnexus.edu</code> / <code>Transport@123</code>,
+          <code>student@transitnexus.edu</code> / <code>Student@123</code>
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Register Organization &amp; Admin Account</h3>
+        <form class="form-grid" method="post" action="/register-org">
+          <div class="form-row">
+            <div>
+              <label for="org-name">Organization Name</label>
+              <input id="org-name" name="org_name" type="text" placeholder="Metro University" required>
+            </div>
+            <div>
+              <label for="org-type">Type</label>
+              <select id="org-type" name="org_type">
+                <option value="University">University</option>
+                <option value="College">College</option>
+                <option value="School">School</option>
+                <option value="Company">Company</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="admin-name">Full Name</label>
+              <input id="admin-name" name="full_name" type="text" placeholder="Jordan Lee" required>
+            </div>
+            <div>
+              <label for="admin-email">Admin Email</label>
+              <input id="admin-email" name="email" type="email" placeholder="orgadmin@example.edu" required>
+            </div>
+          </div>
+          <div>
+            <label for="admin-password">Password</label>
+            <input id="admin-password" name="password" type="password" minlength="6" required>
+          </div>
+          <button class="btn btn-secondary" type="submit">Register Organization</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    TransitNexus &bull; Python Flask + SQLite Microservices &bull; HTML5 &amp; CSS3 Only
+  </footer>
+</body>
+</html>

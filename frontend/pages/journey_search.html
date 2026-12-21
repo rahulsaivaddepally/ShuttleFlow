@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TransitNexus - Journey Search</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">TN</span>
+      <div>
+        TransitNexus
+        <span class="brand-sub">Journey Planner &amp; Comparison</span>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <!-- NAV_LINKS -->
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Search &amp; Compare Journeys</h1>
+        <p class="muted">Find direct routes, alternative routes, connecting journeys, and scheduled buses.</p>
+      </div>
+    </div>
+
+    <!-- FLASH_MESSAGE -->
+
+    <section class="card" style="margin-bottom:1.2rem;">
+      <h2>Origin &amp; Destination Search</h2>
+      <form method="get" action="/journey-search" class="form-row">
+        <div>
+          <label for="origin">Origin</label>
+          <input id="origin" name="origin" type="text" placeholder="e.g. North Gate" value="<!-- ORIGIN_VALUE -->">
+        </div>
+        <div>
+          <label for="destination">Destination</label>
+          <input id="destination" name="destination" type="text" placeholder="e.g. Science Block" value="<!-- DESTINATION_VALUE -->">
+        </div>
+        <div>
+          <label for="service_date">Service Date (optional)</label>
+          <input id="service_date" name="service_date" type="date" value="<!-- DATE_VALUE -->">
+        </div>
+        <div style="display:flex;align-items:end;gap:0.5rem;">
+          <button class="btn" type="submit">Search Journeys</button>
+          <a class="btn btn-secondary" href="/journey-search">Reset</a>
+        </div>
+      </form>
+    </section>
+
+    <section class="stack">
+      <div class="card">
+        <h2>Direct Routes &amp; Scheduled Buses Comparison</h2>
+        <!-- DIRECT_RESULTS -->
+      </div>
+
+      <div class="card">
+        <h2>Alternative &amp; Connecting Journeys</h2>
+        <!-- CONNECTING_RESULTS -->
+      </div>
+
+      <div class="card">
+        <h2>All Available Routes Overview</h2>
+        <!-- ALL_ROUTES -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    TransitNexus &bull; Scheduled Timetable Data Only (No Live GPS or Seat Booking)
+  </footer>
+</body>
+</html>

@@ -1,0 +1,29 @@
+groups:
+  - name: transitnexus_alerts
+    rules:
+      - alert: TransitNexusServiceDown
+        expr: transitnexus_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "TransitNexus service {{ $labels.service }} is down"
+          description: "No healthy scrape from {{ $labels.service }} for over 1 minute."
+
+      - alert: TransitNexusHighErrorRate
+        expr: rate(transitnexus_http_errors_total[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Elevated HTTP error rate on {{ $labels.service }}"
+          description: "4xx/5xx error rate exceeded 0.1 req/sec on {{ $labels.service }}."
+
+      - alert: TransitNexusPodRestarting
+        expr: increase(kube_pod_container_status_restarts_total{namespace="transitnexus"}[10m]) > 2
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pod restarts detected in transitnexus namespace"
+          description: "Container {{ $labels.container }} restarted more than twice in 10 minutes."

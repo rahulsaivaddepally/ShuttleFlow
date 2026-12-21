@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TransitNexus - Passenger Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">TN</span>
+      <div>
+        TransitNexus
+        <span class="brand-sub">Passenger &amp; Commuter Dashboard</span>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <!-- NAV_LINKS -->
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Welcome, <!-- USER_NAME --></h1>
+        <p class="muted">Role: <!-- USER_ROLE --> &bull; Browse routes, compare departures, and review trip alerts.</p>
+      </div>
+      <a class="btn" href="/journey-search">Plan a Journey</a>
+    </div>
+
+    <!-- FLASH_MESSAGE -->
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Active Routes</div>
+        <div class="stat-value"><!-- STAT_ROUTES --></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Scheduled Trips</div>
+        <div class="stat-value"><!-- STAT_TRIPS --></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Delayed Trips</div>
+        <div class="stat-value"><!-- STAT_DELAYED --></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Cancelled Trips</div>
+        <div class="stat-value"><!-- STAT_CANCELLED --></div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Quick Journey Search</h2>
+        <form method="get" action="/journey-search" class="form-grid">
+          <div>
+            <label for="p-origin">Origin</label>
+            <input id="p-origin" name="origin" type="text" placeholder="Main Campus">
+          </div>
+          <div>
+            <label for="p-dest">Destination</label>
+            <input id="p-dest" name="destination" type="text" placeholder="Tech Park">
+          </div>
+          <button class="btn" type="submit">Find Buses &amp; Compare Routes</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Recent Alerts &amp; Notifications</h2>
+        <!-- NOTIFICATIONS_HTML -->
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="card">
+        <h2>Upcoming Departure Schedules &amp; Trip Status</h2>
+        <!-- TRIPS_TABLE -->
+      </section>
+
+      <section class="card">
+        <h2>Available Transportation Routes</h2>
+        <!-- ROUTES_TABLE -->
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    TransitNexus &bull; Scheduled Institutional Transportation &bull; No Live GPS or Seat Allocation
+  </footer>
+</body>
+</html>

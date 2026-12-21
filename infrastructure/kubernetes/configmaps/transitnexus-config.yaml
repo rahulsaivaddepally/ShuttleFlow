@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: transitnexus-config
+  namespace: transitnexus
+data:
+  LOG_LEVEL: "INFO"
+  REQUEST_TIMEOUT_SECONDS: "5"
+  FLASK_DEBUG: "false"
+  ORG_IDENTITY_URL: "http://organization-identity-service:5001"
+  FLEET_URL: "http://fleet-service:5002"
+  ROUTE_URL: "http://route-service:5003"
+  SCHEDULE_URL: "http://schedule-service:5004"
+  JOURNEY_URL: "http://journey-service:5005"
+  OPERATIONS_URL: "http://operations-service:5006"
+  NOTIFICATION_URL: "http://notification-service:5007"
+  ANALYTICS_URL: "http://analytics-ai-service:5008"
+  SMTP_HOST: ""
+  SMTP_PORT: "587"
+  SMTP_FROM: "noreply@transitnexus.local"
+  SMTP_USE_TLS: "true"
+  LLM_API_URL: ""
+  LLM_MODEL: "gpt-4o-mini"

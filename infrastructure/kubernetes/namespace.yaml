@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: transitnexus
+  labels:
+    app.kubernetes.io/part-of: transitnexus
+    environment: educational

@@ -1,0 +1,45 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "transitnexus-microservices-local"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["organization-identity-service:5001"]
+        labels: { service: "organization-identity-service" }
+      - targets: ["fleet-service:5002"]
+        labels: { service: "fleet-service" }
+      - targets: ["route-service:5003"]
+        labels: { service: "route-service" }
+      - targets: ["schedule-service:5004"]
+        labels: { service: "schedule-service" }
+      - targets: ["journey-service:5005"]
+        labels: { service: "journey-service" }
+      - targets: ["operations-service:5006"]
+        labels: { service: "operations-service" }
+      - targets: ["notification-service:5007"]
+        labels: { service: "notification-service" }
+      - targets: ["analytics-ai-service:5008"]
+        labels: { service: "analytics-ai-service" }
+
+  - job_name: "kubernetes-pods"
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names: ["transitnexus"]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+        action: keep
+        regex: "true"
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+        action: replace
+        target_label: __metrics_path__
+        regex: (.+)
+      - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+        action: replace
+        regex: ([^:]+)(?::\d+)?;(\d+)
+        replacement: $1:$2
+        target_label: __address__
+      - source_labels: [__meta_kubernetes_pod_label_app]
+        target_label: service

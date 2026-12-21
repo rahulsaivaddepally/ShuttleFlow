@@ -1,0 +1,213 @@
+services:
+  organization-identity-service:
+    build:
+      context: ../../services/organization_identity_service
+    image: transitnexus-organization-identity-service:${IMAGE_TAG:-latest}
+    container_name: transitnexus-organization-identity-service
+    ports:
+      - "5001:5001"
+    environment:
+      PORT: "5001"
+      DB_PATH: /data/organization_identity.db
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-api-key}
+    volumes:
+      - org_identity_data:/data
+    networks:
+      - transitnexus-net
+    restart: unless-stopped
+
+  fleet-service:
+    build:
+      context: ../../services/fleet_service
+    image: transitnexus-fleet-service:${IMAGE_TAG:-latest}
+    container_name: transitnexus-fleet-service
+    ports:
+      - "5002:5002"
+    environment:
+      PORT: "5002"
+      DB_PATH: /data/fleet.db
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-api-key}
+    volumes:
+      - fleet_data:/data
+    networks:
+      - transitnexus-net
+    restart: unless-stopped
+
+  route-service:
+    build:
+      context: ../../services/route_service
+    image: transitnexus-route-service:${IMAGE_TAG:-latest}
+    container_name: transitnexus-route-service
+    ports:
+      - "5003:5003"
+    environment:
+      PORT: "5003"
+      DB_PATH: /data/route.db
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-api-key}
+    volumes:
+      - route_data:/data
+    networks:
+      - transitnexus-net
+    restart: unless-stopped
+
+  schedule-service:
+    build:
+      context: ../../services/schedule_service
+    image: transitnexus-schedule-service:${IMAGE_TAG:-latest}
+    container_name: transitnexus-schedule-service
+    ports:
+      - "5004:5004"
+    environment:
+      PORT: "5004"
+      DB_PATH: /data/schedule.db
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-api-key}
+    volumes:
+      - schedule_data:/data
+    networks:
+      - transitnexus-net
+    restart: unless-stopped
+
+  notification-service:
+    build:
+      context: ../../services/notification_service
+    image: transitnexus-notification-service:${IMAGE_TAG:-latest}
+    container_name: transitnexus-notification-service
+    ports:
+      - "5007:5007"
+    environment:
+      PORT: "5007"
+      DB_PATH: /data/notification.db
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-api-key}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-noreply@transitnexus.local}
+    volumes:
+      - notification_data:/data
+    networks:
+      - transitnexus-net
+    restart: unless-stopped
+
+  operations-service:
+    build:
+      context: ../../services/operations_service
+    image: transitnexus-operations-service:${IMAGE_TAG:-latest}
+    container_name: transitnexus-operations-service
+    ports:
+      - "5006:5006"
+    environment:
+      PORT: "5006"
+      DB_PATH: /data/operations.db
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-api-key}
+      FLEET_URL: http://fleet-service:5002
+      SCHEDULE_URL: http://schedule-service:5004
+      NOTIFICATION_URL: http://notification-service:5007
+    volumes:
+      - operations_data:/data
+    depends_on:
+      fleet-service:
+        condition: service_healthy
+      schedule-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+    networks:
+      - transitnexus-net
+    restart: unless-stopped
+
+  analytics-ai-service:
+    build:
+      context: ../../services/analytics_ai_service
+    image: transitnexus-analytics-ai-service:${IMAGE_TAG:-latest}
+    container_name: transitnexus-analytics-ai-service
+    ports:
+      - "5008:5008"
+    environment:
+      PORT: "5008"
+      DB_PATH: /data/analytics.db
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-api-key}
+      FLEET_URL: http://fleet-service:5002
+      ROUTE_URL: http://route-service:5003
+      SCHEDULE_URL: http://schedule-service:5004
+      OPERATIONS_URL: http://operations-service:5006
+      LLM_API_URL: ${LLM_API_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+    volumes:
+      - analytics_data:/data
+    depends_on:
+      fleet-service:
+        condition: service_healthy
+      route-service:
+        condition: service_healthy
+      schedule-service:
+        condition: service_healthy
+      operations-service:
+        condition: service_healthy
+    networks:
+      - transitnexus-net
+    restart: unless-stopped
+
+  journey-service:
+    build:
+      context: ../..
+      dockerfile: services/journey_service/Dockerfile
+    image: transitnexus-journey-service:${IMAGE_TAG:-latest}
+    container_name: transitnexus-journey-service
+    ports:
+      - "5005:5005"
+    environment:
+      PORT: "5005"
+      DB_PATH: /data/journey.db
+      FRONTEND_DIR: /app/frontend
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-dev-internal-api-key}
+      ORG_IDENTITY_URL: http://organization-identity-service:5001
+      FLEET_URL: http://fleet-service:5002
+      ROUTE_URL: http://route-service:5003
+      SCHEDULE_URL: http://schedule-service:5004
+      OPERATIONS_URL: http://operations-service:5006
+      NOTIFICATION_URL: http://notification-service:5007
+      ANALYTICS_URL: http://analytics-ai-service:5008
+    volumes:
+      - journey_data:/data
+    depends_on:
+      organization-identity-service:
+        condition: service_healthy
+      fleet-service:
+        condition: service_healthy
+      route-service:
+        condition: service_healthy
+      schedule-service:
+        condition: service_healthy
+      operations-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+      analytics-ai-service:
+        condition: service_healthy
+    networks:
+      - transitnexus-net
+    restart: unless-stopped
+
+networks:
+  transitnexus-net:
+    driver: bridge
+
+volumes:
+  org_identity_data:
+  fleet_data:
+  route_data:
+  schedule_data:
+  journey_data:
+  operations_data:
+  notification_data:
+  analytics_data:

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TransitNexus - Organization Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">TN</span>
+      <div>
+        TransitNexus
+        <span class="brand-sub">Organization &amp; Identity Administration</span>
+      </div>
+    </div>
+    <nav class="nav-links">
+      <!-- NAV_LINKS -->
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Organization Administration</h1>
+        <p class="muted">Signed in as <!-- USER_NAME --> (<!-- USER_ROLE -->) &bull; Manage organizations, users, and view transit overview.</p>
+      </div>
+    </div>
+
+    <!-- FLASH_MESSAGE -->
+
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Organizations</div>
+        <div class="stat-value"><!-- STAT_ORGS --></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Users</div>
+        <div class="stat-value"><!-- STAT_USERS --></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Buses</div>
+        <div class="stat-value"><!-- STAT_BUSES --></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Routes</div>
+        <div class="stat-value"><!-- STAT_ROUTES --></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Trips</div>
+        <div class="stat-value"><!-- STAT_TRIPS --></div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2>Update Organization Information</h2>
+        <form method="post" action="/org/update" class="form-grid">
+          <div class="form-row">
+            <div>
+              <label for="org_id">Organization ID</label>
+              <input id="org_id" name="org_id" type="number" min="1" value="1" required>
+            </div>
+            <div>
+              <label for="org_name">Name</label>
+              <input id="org_name" name="name" placeholder="Metro University" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="org_email">Contact Email</label>
+              <input id="org_email" name="contact_email" type="email" placeholder="transit@metro.edu">
+            </div>
+            <div>
+              <label for="org_phone">Contact Phone</label>
+              <input id="org_phone" name="contact_phone" placeholder="+1-555-0100">
+            </div>
+          </div>
+          <div>
+            <label for="org_address">Address</label>
+            <input id="org_address" name="address" placeholder="100 University Ave">
+          </div>
+          <button class="btn" type="submit">Update Organization</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Add / Register User</h2>
+        <form method="post" action="/org/add-user" class="form-grid">
+          <div class="form-row">
+            <div>
+              <label for="u_name">Full Name</label>
+              <input id="u_name" name="full_name" placeholder="Sam Taylor" required>
+            </div>
+            <div>
+              <label for="u_email">Email</label>
+              <input id="u_email" name="email" type="email" placeholder="sam@metro.edu" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="u_password">Password</label>
+              <input id="u_password" name="password" type="password" minlength="6" required>
+            </div>
+            <div>
+              <label for="u_role">Role</label>
+              <select id="u_role" name="role">
+                <option value="Employee">Employee</option>
+                <option value="Student">Student</option>
+                <option value="Staff">Staff</option>
+                <option value="Driver">Driver</option>
+                <option value="Fleet Manager">Fleet Manager</option>
+                <option value="Transport Admin">Transport Admin</option>
+                <option value="Organization Admin">Organization Admin</option>
+                <option value="System Admin">System Admin</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="u_org_id">Organization ID</label>
+            <input id="u_org_id" name="org_id" type="number" min="1" value="1" required>
+          </div>
+          <button class="btn" type="submit">Create User</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="stack">
+      <section class="card">
+        <h2>Registered Organizations</h2>
+        <!-- ORGS_TABLE -->
+      </section>
+
+      <section class="card">
+        <h2>Registered Users &amp; Roles</h2>
+        <!-- USERS_TABLE -->
+      </section>
+
+      <section class="card">
+        <h2>Transportation Summary Report</h2>
+        <!-- TRANSIT_SUMMARY -->
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    TransitNexus &bull; Organization &amp; Identity Portal &bull; Pure HTML5 &amp; CSS3
+  </footer>
+</body>
+</html>

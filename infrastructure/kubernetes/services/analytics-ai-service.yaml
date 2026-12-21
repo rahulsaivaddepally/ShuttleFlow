@@ -1,0 +1,16 @@
+﻿apiVersion: v1
+kind: Service
+metadata:
+  name: analytics-ai-service
+  namespace: transitnexus
+  labels:
+    app: analytics-ai-service
+spec:
+  type: ClusterIP
+  selector:
+    app: analytics-ai-service
+  ports:
+    - name: http
+      port: 5008
+      targetPort: 5008
+      protocol: TCP

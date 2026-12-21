@@ -1,0 +1,89 @@
+# One ReadWriteOnce PVC per microservice for isolated SQLite database files.
+# IMPORTANT: Keep Deployment replicas=1 when using SQLite on ReadWriteOnce volumes.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: organization-identity-sqlite-pvc
+  namespace: transitnexus
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fleet-sqlite-pvc
+  namespace: transitnexus
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: route-sqlite-pvc
+  namespace: transitnexus
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: schedule-sqlite-pvc
+  namespace: transitnexus
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: journey-sqlite-pvc
+  namespace: transitnexus
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: operations-sqlite-pvc
+  namespace: transitnexus
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: notification-sqlite-pvc
+  namespace: transitnexus
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: analytics-sqlite-pvc
+  namespace: transitnexus
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

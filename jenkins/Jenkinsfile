@@ -1,0 +1,216 @@
+pipeline {
+  agent any
+
+  options {
+    timestamps()
+    timeout(time: 45, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '10'))
+  }
+
+  environment {
+    AWS_REGION        = credentials('aws-region')
+    AWS_ACCOUNT_ID    = credentials('aws-account-id')
+    EKS_CLUSTER_NAME  = credentials('eks-cluster-name')
+    K8S_NAMESPACE     = 'transitnexus'
+    IMAGE_TAG         = "${env.BUILD_NUMBER}"
+    ECR_REGISTRY      = "${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+    VENV_DIR          = "${WORKSPACE}/.venv"
+    ALL_SERVICES      = 'organization_identity_service fleet_service route_service schedule_service journey_service operations_service notification_service analytics_ai_service'
+  }
+
+  stages {
+    stage('1. Git Checkout') {
+      steps {
+        checkout scm
+        script {
+          // Detect changed services when previous commit exists; otherwise build all 8
+          def changed = ''
+          try {
+            changed = sh(
+              script: 'git diff --name-only HEAD~1 HEAD | cut -d/ -f1-2 | sort -u || true',
+              returnStdout: true
+            ).trim()
+          } catch (Exception e) {
+            changed = ''
+          }
+          def selected = []
+          for (svc in env.ALL_SERVICES.split(' ')) {
+            if (!changed || changed.contains("services/${svc}") || (svc == 'journey_service' && changed.contains('frontend/'))) {
+              selected.add(svc)
+            }
+          }
+          env.TARGET_SERVICES = selected ? selected.join(' ') : env.ALL_SERVICES
+          echo "Target services for this pipeline run: ${env.TARGET_SERVICES}"
+        }
+      }
+    }
+
+    stage('2. Python Setup') {
+      steps {
+        sh '''
+          python3 --version
+          python3 -m venv "${VENV_DIR}"
+          "${VENV_DIR}/bin/pip" install --upgrade pip
+        '''
+      }
+    }
+
+    stage('3. Install Dependencies') {
+      steps {
+        sh '''
+          for svc in ${ALL_SERVICES}; do
+            echo "Installing dependencies for ${svc}"
+            "${VENV_DIR}/bin/pip" install -r "services/${svc}/requirements.txt"
+          done
+        '''
+      }
+    }
+
+    stage('4. Run Pytest') {
+      steps {
+        sh '''
+          for svc in ${TARGET_SERVICES}; do
+            echo "Testing ${svc}..."
+            "${VENV_DIR}/bin/pytest" -v "services/${svc}/tests"
+          done
+          echo "Running end-to-end 14-step workflow test..."
+          "${VENV_DIR}/bin/pytest" -v tests/test_e2e_workflow.py
+        '''
+      }
+    }
+
+    stage('5. SonarQube Analysis') {
+      steps {
+        withSonarQubeEnv('SonarQube') {
+          sh 'sonar-scanner -Dsonar.projectVersion=${IMAGE_TAG}'
+        }
+      }
+    }
+
+    stage('6. SonarQube Quality Gate') {
+      steps {
+        timeout(time: 5, unit: 'MINUTES') {
+          waitForQualityGate abortPipeline: true
+        }
+      }
+    }
+
+    stage('7. Docker Image Build') {
+      steps {
+        sh '''
+          chmod +x scripts/build-images.sh
+          IMAGE_TAG="${IMAGE_TAG}" TARGET_SERVICES="${TARGET_SERVICES}" ./scripts/build-images.sh
+        '''
+      }
+    }
+
+    stage('8. Trivy Image Scan') {
+      steps {
+        sh '''
+          for svc in ${TARGET_SERVICES}; do
+            kebab=$(echo "${svc}" | tr '_' '-')
+            image="transitnexus-${kebab}:${IMAGE_TAG}"
+            echo "Scanning ${image} with Trivy..."
+            trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed "${image}"
+          done
+        '''
+      }
+    }
+
+    stage('9. AWS ECR Login') {
+      steps {
+        withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws-ecr-eks-creds']]) {
+          sh '''
+            aws ecr get-login-password --region "${AWS_REGION}" \
+              | docker login --username AWS --password-stdin "${ECR_REGISTRY}"
+          '''
+        }
+      }
+    }
+
+    stage('10. Push Images to ECR') {
+      steps {
+        withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws-ecr-eks-creds']]) {
+          sh '''
+            chmod +x scripts/push-images.sh
+            AWS_REGION="${AWS_REGION}" AWS_ACCOUNT_ID="${AWS_ACCOUNT_ID}" IMAGE_TAG="${IMAGE_TAG}" \
+              TARGET_SERVICES="${TARGET_SERVICES}" ./scripts/push-images.sh
+          '''
+        }
+      }
+    }
+
+    stage('11. Configure EKS Access') {
+      steps {
+        withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws-ecr-eks-creds']]) {
+          sh 'aws eks update-kubeconfig --region "${AWS_REGION}" --name "${EKS_CLUSTER_NAME}"'
+        }
+      }
+    }
+
+    stage('12. Deploy to EKS') {
+      steps {
+        withCredentials([[$class: 'AmazonWebServicesCredentialsBinding', credentialsId: 'aws-ecr-eks-creds']]) {
+          sh '''
+            chmod +x scripts/deploy-eks.sh
+            AWS_REGION="${AWS_REGION}" AWS_ACCOUNT_ID="${AWS_ACCOUNT_ID}" \
+              EKS_CLUSTER_NAME="${EKS_CLUSTER_NAME}" IMAGE_TAG="${IMAGE_TAG}" \
+              SKIP_BUILD=true SKIP_PUSH=true ./scripts/deploy-eks.sh
+          '''
+        }
+      }
+    }
+
+    stage('13. Verify Deployments') {
+      steps {
+        sh '''
+          chmod +x scripts/verify-deployment.sh
+          K8S_NAMESPACE="${K8S_NAMESPACE}" ./scripts/verify-deployment.sh
+        '''
+      }
+    }
+
+    stage('14. Application Health Check') {
+      steps {
+        sh '''
+          kubectl run tn-healthcheck --rm -i --restart=Never -n "${K8S_NAMESPACE}" \
+            --image=python:3.12-slim -- python -c "
+import urllib.request, sys
+urls = [
+  'http://organization-identity-service:5001/health',
+  'http://fleet-service:5002/health',
+  'http://route-service:5003/health',
+  'http://schedule-service:5004/health',
+  'http://journey-service:5005/health',
+  'http://operations-service:5006/health',
+  'http://notification-service:5007/health',
+  'http://analytics-ai-service:5008/health',
+]
+for u in urls:
+  with urllib.request.urlopen(u, timeout=5) as r:
+    assert r.status == 200, u
+    print('OK:', u)
+"
+        '''
+      }
+    }
+
+    stage('15. Notification') {
+      steps {
+        echo "TransitNexus build #${env.BUILD_NUMBER} completed for services: ${env.TARGET_SERVICES}"
+      }
+    }
+  }
+
+  post {
+    success {
+      echo "SUCCESS: TransitNexus pipeline #${env.BUILD_NUMBER} deployed and verified."
+    }
+    failure {
+      echo "FAILURE: TransitNexus pipeline #${env.BUILD_NUMBER} failed. Inspect stage logs above."
+    }
+    always {
+      cleanWs(deleteDirs: true, notFailBuild: true)
+    }
+  }
+}
